@@ -1,0 +1,22 @@
+name: Import CSV to Neon
+
+on:
+  push:
+    paths:
+      - '**.csv'
+
+jobs:
+  import-data:
+    runs-on: ubuntu-latest
+    steps:
+    - name: Checkout repository code
+      uses: actions/checkout@v4
+
+    - name: Install PostgreSQL Client
+      run: sudo apt-get update && sudo apt-get install -y postgresql-client
+
+    - name: Push CSV Data into Neon
+      env:
+        DATABASE_URL: ${{ secrets.DATABASE_URL }}
+      run: |
+        psql $DATABASE_URL -c "\copy du_lieu_moi_truong(id_provine, name) FROM 'Province.csv' WITH (FORMAT csv, HEADER true);"
